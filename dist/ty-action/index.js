@@ -572,8 +572,8 @@ class OidcClient {
             const res = yield httpclient
                 .getJson(id_token_url)
                 .catch(error => {
-                throw new Error(`Failed to get ID Token. \n
-        Error Code : ${error.statusCode}\n
+                throw new Error(`Failed to get ID Token. \n 
+        Error Code : ${error.statusCode}\n 
         Error Message: ${error.message}`);
             });
             const id_token = (_a = res.result) === null || _a === void 0 ? void 0 : _a.value;
@@ -31774,7 +31774,6 @@ const core_1 = __nccwpck_require__(767);
 const plugin_paginate_rest_1 = __nccwpck_require__(3779);
 const plugin_rest_endpoint_methods_1 = __nccwpck_require__(9210);
 const pep440 = __importStar(__nccwpck_require__(3297));
-const semver = __importStar(__nccwpck_require__(9318));
 const constants_1 = __nccwpck_require__(6156);
 const checksum_1 = __nccwpck_require__(5391);
 const PaginatingOctokit = core_1.Octokit.plugin(plugin_paginate_rest_1.paginateRest, plugin_rest_endpoint_methods_1.restEndpointMethods);
@@ -31805,15 +31804,12 @@ async function downloadVersion(platform, arch, version, checkSum, githubToken) {
     return { cachedToolDir, version: version };
 }
 function constructDownloadUrl(version, platform, arch) {
-    const artifactVersionSuffix = semver.lte(version, "v0.4.10") && semver.gte(version, "v0.1.8")
-        ? `-${version}`
-        : "";
-    const artifact = `ty${artifactVersionSuffix}-${arch}-${platform}`;
+    const artifact = `ty-${arch}-${platform}`;
     let extension = ".tar.gz";
     if (platform === "pc-windows-msvc") {
         extension = ".zip";
     }
-    const versionPrefix = semver.lte(version, "v0.4.10") ? "v" : "";
+    const versionPrefix = version.replace(/^(.*)a(\d+)$/, "$1-alpha.$2");
     return `https://github.com/${constants_1.OWNER}/${constants_1.REPO}/releases/download/${versionPrefix}${version}/${artifact}${extension}`;
 }
 async function extractDownloadedArtifact(version, downloadPath, extension, platform, artifact) {
@@ -31826,10 +31822,7 @@ async function extractDownloadedArtifact(version, downloadPath, extension, platf
     }
     else {
         tyDir = await tc.extractTar(downloadPath);
-        if (semver.gte(version, "v0.5.0")) {
-            // Since v0.5.0 an intermediate directory is created
-            tyDir = path.join(tyDir, artifact);
-        }
+        tyDir = path.join(tyDir, artifact);
     }
     const files = await node_fs_1.promises.readdir(tyDir);
     core.debug(`Contents of ${tyDir}: ${files.join(", ")}`);
@@ -31927,7 +31920,7 @@ function maxSatisfying(versions, version) {
 
 /***/ }),
 
-/***/ 8421:
+/***/ 4991:
 /***/ (function(__unused_webpack_module, exports, __nccwpck_require__) {
 
 "use strict";
@@ -32000,8 +31993,8 @@ async function run() {
 }
 async function setupTy(platform, arch, checkSum, githubToken) {
     const resolvedVersion = await determineVersion();
-    if (semver.lt(resolvedVersion, "v0.0.247")) {
-        throw Error("This action does not support ty versions older than 0.0.247");
+    if (semver.lt(resolvedVersion, "v0.0.1a20")) {
+        throw Error("This action does not support ty versions older than 0.0.1a20");
     }
     const toolCacheResult = (0, download_version_1.tryGetFromToolCache)(arch, resolvedVersion);
     if (toolCacheResult.installedPath) {
@@ -39016,7 +39009,7 @@ legacyRestEndpointMethods.VERSION = VERSION;
 /************************************************************************/
 /******/ 	// The module cache
 /******/ 	var __webpack_module_cache__ = {};
-/******/
+/******/ 	
 /******/ 	// The require function
 /******/ 	function __nccwpck_require__(moduleId) {
 /******/ 		// Check if module is in cache
@@ -39030,7 +39023,7 @@ legacyRestEndpointMethods.VERSION = VERSION;
 /******/ 			// no module.loaded needed
 /******/ 			exports: {}
 /******/ 		};
-/******/
+/******/ 	
 /******/ 		// Execute the module function
 /******/ 		var threw = true;
 /******/ 		try {
@@ -39039,11 +39032,11 @@ legacyRestEndpointMethods.VERSION = VERSION;
 /******/ 		} finally {
 /******/ 			if(threw) delete __webpack_module_cache__[moduleId];
 /******/ 		}
-/******/
+/******/ 	
 /******/ 		// Return the exports of the module
 /******/ 		return module.exports;
 /******/ 	}
-/******/
+/******/ 	
 /************************************************************************/
 /******/ 	/* webpack/runtime/define property getters */
 /******/ 	(() => {
@@ -39056,12 +39049,12 @@ legacyRestEndpointMethods.VERSION = VERSION;
 /******/ 			}
 /******/ 		};
 /******/ 	})();
-/******/
+/******/ 	
 /******/ 	/* webpack/runtime/hasOwnProperty shorthand */
 /******/ 	(() => {
 /******/ 		__nccwpck_require__.o = (obj, prop) => (Object.prototype.hasOwnProperty.call(obj, prop))
 /******/ 	})();
-/******/
+/******/ 	
 /******/ 	/* webpack/runtime/make namespace object */
 /******/ 	(() => {
 /******/ 		// define __esModule on exports
@@ -39072,18 +39065,18 @@ legacyRestEndpointMethods.VERSION = VERSION;
 /******/ 			Object.defineProperty(exports, '__esModule', { value: true });
 /******/ 		};
 /******/ 	})();
-/******/
+/******/ 	
 /******/ 	/* webpack/runtime/compat */
-/******/
+/******/ 	
 /******/ 	if (typeof __nccwpck_require__ !== 'undefined') __nccwpck_require__.ab = __dirname + "/";
-/******/
+/******/ 	
 /************************************************************************/
-/******/
+/******/ 	
 /******/ 	// startup
 /******/ 	// Load entry module and return exports
 /******/ 	// This entry module is referenced by other modules so it can't be inlined
-/******/ 	var __webpack_exports__ = __nccwpck_require__(8421);
+/******/ 	var __webpack_exports__ = __nccwpck_require__(4991);
 /******/ 	module.exports = __webpack_exports__;
-/******/
+/******/ 	
 /******/ })()
 ;
