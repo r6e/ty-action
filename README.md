@@ -189,12 +189,5 @@ are not sufficient, you can provide a custom GitHub token with the necessary per
 |----------------|-----------------------------------------|
 | `ty-version` | The version of Ty that was installed. |
 
-
-<div align="center">
-  <a target="_blank" href="https://astral.sh" style="background:none">
-    <img src="https://raw.githubusercontent.com/astral-sh/uv/main/assets/svg/Astral.svg" alt="Made by Astral">
-  </a>
-</div>
-
 [Configuring Ty]: https://github.com/astral-sh/ty/blob/main/docs/configuration.md
 [github.workspace]: https://docs.github.com/en/actions/reference/context-and-expression-syntax-for-github-actions#github-context
