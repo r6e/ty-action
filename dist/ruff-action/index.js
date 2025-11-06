@@ -572,8 +572,8 @@ class OidcClient {
             const res = yield httpclient
                 .getJson(id_token_url)
                 .catch(error => {
-                throw new Error(`Failed to get ID Token. \n 
-        Error Code : ${error.statusCode}\n 
+                throw new Error(`Failed to get ID Token. \n
+        Error Code : ${error.statusCode}\n
         Error Message: ${error.message}`);
             });
             const id_token = (_a = res.result) === null || _a === void 0 ? void 0 : _a.value;
@@ -31779,7 +31779,7 @@ const constants_1 = __nccwpck_require__(6156);
 const checksum_1 = __nccwpck_require__(5391);
 const PaginatingOctokit = core_1.Octokit.plugin(plugin_paginate_rest_1.paginateRest, plugin_rest_endpoint_methods_1.restEndpointMethods);
 function tryGetFromToolCache(arch, version) {
-    core.debug(`Trying to get ruff from tool cache for ${version}...`);
+    core.debug(`Trying to get ty from tool cache for ${version}...`);
     const cachedVersions = tc.findAllVersions(constants_1.TOOL_CACHE_NAME, arch);
     core.debug(`Cached versions: ${cachedVersions}`);
     let resolvedVersion = tc.evaluateVersions(cachedVersions, version);
@@ -31790,15 +31790,15 @@ function tryGetFromToolCache(arch, version) {
     return { installedPath, version: resolvedVersion };
 }
 async function downloadVersion(platform, arch, version, checkSum, githubToken) {
-    const artifact = `ruff-${arch}-${platform}`;
+    const artifact = `ty-${arch}-${platform}`;
     let extension = ".tar.gz";
     if (platform === "pc-windows-msvc") {
         extension = ".zip";
     }
     const downloadUrl = constructDownloadUrl(version, platform, arch);
-    core.debug(`Downloading ruff from "${downloadUrl}" ...`);
+    core.debug(`Downloading ty from "${downloadUrl}" ...`);
     const downloadPath = await tc.downloadTool(downloadUrl, undefined, githubToken);
-    core.debug(`Downloaded ruff to "${downloadPath}"`);
+    core.debug(`Downloaded ty to "${downloadPath}"`);
     await (0, checksum_1.validateChecksum)(checkSum, downloadPath, arch, platform, version);
     const extractedDir = await extractDownloadedArtifact(version, downloadPath, extension, platform, artifact);
     const cachedToolDir = await tc.cacheDir(extractedDir, constants_1.TOOL_CACHE_NAME, version, arch);
@@ -31808,7 +31808,7 @@ function constructDownloadUrl(version, platform, arch) {
     const artifactVersionSuffix = semver.lte(version, "v0.4.10") && semver.gte(version, "v0.1.8")
         ? `-${version}`
         : "";
-    const artifact = `ruff${artifactVersionSuffix}-${arch}-${platform}`;
+    const artifact = `ty${artifactVersionSuffix}-${arch}-${platform}`;
     let extension = ".tar.gz";
     if (platform === "pc-windows-msvc") {
         extension = ".zip";
@@ -31817,23 +31817,23 @@ function constructDownloadUrl(version, platform, arch) {
     return `https://github.com/${constants_1.OWNER}/${constants_1.REPO}/releases/download/${versionPrefix}${version}/${artifact}${extension}`;
 }
 async function extractDownloadedArtifact(version, downloadPath, extension, platform, artifact) {
-    let ruffDir;
+    let tyDir;
     if (platform === "pc-windows-msvc") {
         const fullPathWithExtension = `${downloadPath}${extension}`;
         await node_fs_1.promises.copyFile(downloadPath, fullPathWithExtension);
-        ruffDir = await tc.extractZip(fullPathWithExtension);
+        tyDir = await tc.extractZip(fullPathWithExtension);
         // On windows extracting the zip does not create an intermediate directory
     }
     else {
-        ruffDir = await tc.extractTar(downloadPath);
+        tyDir = await tc.extractTar(downloadPath);
         if (semver.gte(version, "v0.5.0")) {
             // Since v0.5.0 an intermediate directory is created
-            ruffDir = path.join(ruffDir, artifact);
+            tyDir = path.join(tyDir, artifact);
         }
     }
-    const files = await node_fs_1.promises.readdir(ruffDir);
-    core.debug(`Contents of ${ruffDir}: ${files.join(", ")}`);
-    return ruffDir;
+    const files = await node_fs_1.promises.readdir(tyDir);
+    core.debug(`Contents of ${tyDir}: ${files.join(", ")}`);
+    return tyDir;
 }
 async function resolveVersion(versionInput, githubToken) {
     core.debug(`Resolving ${versionInput}...`);
@@ -31985,35 +31985,35 @@ async function run() {
         if (arch === undefined) {
             throw new Error(`Unsupported architecture: ${process.arch}`);
         }
-        const setupResult = await setupRuff(platform, arch, inputs_1.checkSum, inputs_1.githubToken);
-        addRuffToPath(setupResult.ruffDir);
+        const setupResult = await setupTy(platform, arch, inputs_1.checkSum, inputs_1.githubToken);
+        addTyToPath(setupResult.tyDir);
         setOutputFormat();
         addMatchers();
-        core.setOutput("ruff-version", setupResult.version);
-        core.info(`Successfully installed ruff version ${setupResult.version}`);
-        await runRuff(path.join(setupResult.ruffDir, "ruff"), inputs_1.args.split(" "), inputs_1.src.split(" "));
+        core.setOutput("ty-version", setupResult.version);
+        core.info(`Successfully installed ty version ${setupResult.version}`);
+        await runTy(path.join(setupResult.tyDir, "ty"), inputs_1.args.split(" "), inputs_1.src.split(" "));
         process.exit(0);
     }
     catch (err) {
         core.setFailed(err.message);
     }
 }
-async function setupRuff(platform, arch, checkSum, githubToken) {
+async function setupTy(platform, arch, checkSum, githubToken) {
     const resolvedVersion = await determineVersion();
     if (semver.lt(resolvedVersion, "v0.0.247")) {
-        throw Error("This action does not support ruff versions older than 0.0.247");
+        throw Error("This action does not support ty versions older than 0.0.247");
     }
     const toolCacheResult = (0, download_version_1.tryGetFromToolCache)(arch, resolvedVersion);
     if (toolCacheResult.installedPath) {
-        core.info(`Found ruffDir in tool-cache for ${toolCacheResult.version}`);
+        core.info(`Found tyDir in tool-cache for ${toolCacheResult.version}`);
         return {
-            ruffDir: toolCacheResult.installedPath,
+            tyDir: toolCacheResult.installedPath,
             version: toolCacheResult.version,
         };
     }
     const downloadVersionResult = await (0, download_version_1.downloadVersion)(platform, arch, resolvedVersion, checkSum, githubToken);
     return {
-        ruffDir: downloadVersionResult.cachedToolDir,
+        tyDir: downloadVersionResult.cachedToolDir,
         version: downloadVersionResult.version,
     };
 }
@@ -32025,7 +32025,7 @@ async function determineVersion() {
         return await (0, download_version_1.resolveVersion)(inputs_1.version, inputs_1.githubToken);
     }
     if (inputs_1.versionFile !== "") {
-        const versionFromPyproject = (0, pyproject_1.getRuffVersionFromRequirementsFile)(inputs_1.versionFile);
+        const versionFromPyproject = (0, pyproject_1.getTyVersionFromRequirementsFile)(inputs_1.versionFile);
         if (versionFromPyproject === undefined) {
             core.warning(`Could not parse version from ${inputs_1.versionFile}. Using latest version.`);
         }
@@ -32036,28 +32036,28 @@ async function determineVersion() {
         core.info(`Could not find ${pyProjectPath}. Using latest version.`);
         return await (0, download_version_1.resolveVersion)("latest", inputs_1.githubToken);
     }
-    const versionFromPyproject = (0, pyproject_1.getRuffVersionFromRequirementsFile)(pyProjectPath);
+    const versionFromPyproject = (0, pyproject_1.getTyVersionFromRequirementsFile)(pyProjectPath);
     if (versionFromPyproject === undefined) {
         core.info(`Could not parse version from ${pyProjectPath}. Using latest version.`);
     }
     return await (0, download_version_1.resolveVersion)(versionFromPyproject || "latest", inputs_1.githubToken);
 }
-function addRuffToPath(cachedPath) {
+function addTyToPath(cachedPath) {
     core.addPath(cachedPath);
     core.info(`Added ${cachedPath} to the path`);
 }
 function setOutputFormat() {
-    core.exportVariable("RUFF_OUTPUT_FORMAT", "github");
-    core.info("Set RUFF_OUTPUT_FORMAT to github");
+    core.exportVariable("TY_OUTPUT_FORMAT", "github");
+    core.info("Set TY_OUTPUT_FORMAT to github");
 }
 function addMatchers() {
     const matchersPath = path.join(__dirname, `..${path.sep}..`, ".github", "matchers");
     core.info(`##[add-matcher]${path.join(matchersPath, "check.json")}`);
     core.info(`##[add-matcher]${path.join(matchersPath, "format.json")}`);
 }
-async function runRuff(ruffExecutablePath, args, src) {
+async function runTy(tyExecutablePath, args, src) {
     const execArgs = [...args, ...src];
-    await exec.exec(ruffExecutablePath, execArgs);
+    await exec.exec(tyExecutablePath, execArgs);
 }
 run();
 
@@ -32071,9 +32071,9 @@ run();
 
 Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.TOOL_CACHE_NAME = exports.OWNER = exports.REPO = void 0;
-exports.REPO = "ruff";
+exports.REPO = "ty";
 exports.OWNER = "astral-sh";
-exports.TOOL_CACHE_NAME = "ruff";
+exports.TOOL_CACHE_NAME = "ty";
 
 
 /***/ }),
@@ -32202,21 +32202,21 @@ var __importStar = (this && this.__importStar) || (function () {
     };
 })();
 Object.defineProperty(exports, "__esModule", ({ value: true }));
-exports.getRuffVersionFromRequirementsFile = getRuffVersionFromRequirementsFile;
+exports.getTyVersionFromRequirementsFile = getTyVersionFromRequirementsFile;
 const fs = __importStar(__nccwpck_require__(3024));
 const core = __importStar(__nccwpck_require__(7484));
 const toml = __importStar(__nccwpck_require__(7106));
-function getRuffVersionFromAllDependencies(allDependencies) {
-    const ruffVersionDefinition = allDependencies.find((dep) => dep.startsWith("ruff"));
-    if (ruffVersionDefinition) {
-        const ruffVersion = ruffVersionDefinition
-            .match(/^ruff([^A-Z0-9._-]+.*)$/)?.[1]
+function getTyVersionFromAllDependencies(allDependencies) {
+    const tyVersionDefinition = allDependencies.find((dep) => dep.startsWith("ty"));
+    if (tyVersionDefinition) {
+        const tyVersion = tyVersionDefinition
+            .match(/^ty([^A-Z0-9._-]+.*)$/)?.[1]
             .trim();
-        if (ruffVersion?.startsWith("==")) {
-            return ruffVersion.slice(2);
+        if (tyVersion?.startsWith("==")) {
+            return tyVersion.slice(2);
         }
-        core.info(`Found ruff version in pyproject.toml: ${ruffVersion}`);
-        return ruffVersion;
+        core.info(`Found ty version in pyproject.toml: ${tyVersion}`);
+        return tyVersion;
     }
     return undefined;
 }
@@ -32227,9 +32227,9 @@ function parsePyproject(pyprojectContent) {
     const devDependencies = Object.values(pyproject?.["dependency-groups"] || {})
         .flat()
         .filter((item) => typeof item === "string");
-    return (getRuffVersionFromAllDependencies(dependencies.concat(optionalDependencies, devDependencies)) || getRuffVersionFromPoetryGroups(pyproject));
+    return (getTyVersionFromAllDependencies(dependencies.concat(optionalDependencies, devDependencies)) || getTyVersionFromPoetryGroups(pyproject));
 }
-function getRuffVersionFromPoetryGroups(pyproject) {
+function getTyVersionFromPoetryGroups(pyproject) {
     // Special handling for Poetry until it supports PEP 735
     // See: <https://github.com/python-poetry/poetry/issues/9751>
     const poetry = pyproject?.tool?.poetry || {};
@@ -32240,20 +32240,20 @@ function getRuffVersionFromPoetryGroups(pyproject) {
     return poetryGroups
         .flatMap((group) => Object.entries(group.dependencies))
         .map(([name, spec]) => {
-        if (name === "ruff" && typeof spec === "string")
+        if (name === "ty" && typeof spec === "string")
             return spec;
         return undefined;
     })
         .find((version) => version !== undefined);
 }
-function getRuffVersionFromRequirementsFile(filePath) {
+function getTyVersionFromRequirementsFile(filePath) {
     if (!fs.existsSync(filePath)) {
         core.warning(`Could not find file: ${filePath}`);
         return undefined;
     }
     const pyprojectContent = fs.readFileSync(filePath, "utf-8");
     if (filePath.endsWith(".txt")) {
-        return getRuffVersionFromAllDependencies(pyprojectContent.split("\n"));
+        return getTyVersionFromAllDependencies(pyprojectContent.split("\n"));
     }
     try {
         return parsePyproject(pyprojectContent);
@@ -39016,7 +39016,7 @@ legacyRestEndpointMethods.VERSION = VERSION;
 /************************************************************************/
 /******/ 	// The module cache
 /******/ 	var __webpack_module_cache__ = {};
-/******/ 	
+/******/
 /******/ 	// The require function
 /******/ 	function __nccwpck_require__(moduleId) {
 /******/ 		// Check if module is in cache
@@ -39030,7 +39030,7 @@ legacyRestEndpointMethods.VERSION = VERSION;
 /******/ 			// no module.loaded needed
 /******/ 			exports: {}
 /******/ 		};
-/******/ 	
+/******/
 /******/ 		// Execute the module function
 /******/ 		var threw = true;
 /******/ 		try {
@@ -39039,11 +39039,11 @@ legacyRestEndpointMethods.VERSION = VERSION;
 /******/ 		} finally {
 /******/ 			if(threw) delete __webpack_module_cache__[moduleId];
 /******/ 		}
-/******/ 	
+/******/
 /******/ 		// Return the exports of the module
 /******/ 		return module.exports;
 /******/ 	}
-/******/ 	
+/******/
 /************************************************************************/
 /******/ 	/* webpack/runtime/define property getters */
 /******/ 	(() => {
@@ -39056,12 +39056,12 @@ legacyRestEndpointMethods.VERSION = VERSION;
 /******/ 			}
 /******/ 		};
 /******/ 	})();
-/******/ 	
+/******/
 /******/ 	/* webpack/runtime/hasOwnProperty shorthand */
 /******/ 	(() => {
 /******/ 		__nccwpck_require__.o = (obj, prop) => (Object.prototype.hasOwnProperty.call(obj, prop))
 /******/ 	})();
-/******/ 	
+/******/
 /******/ 	/* webpack/runtime/make namespace object */
 /******/ 	(() => {
 /******/ 		// define __esModule on exports
@@ -39072,18 +39072,18 @@ legacyRestEndpointMethods.VERSION = VERSION;
 /******/ 			Object.defineProperty(exports, '__esModule', { value: true });
 /******/ 		};
 /******/ 	})();
-/******/ 	
+/******/
 /******/ 	/* webpack/runtime/compat */
-/******/ 	
+/******/
 /******/ 	if (typeof __nccwpck_require__ !== 'undefined') __nccwpck_require__.ab = __dirname + "/";
-/******/ 	
+/******/
 /************************************************************************/
-/******/ 	
+/******/
 /******/ 	// startup
 /******/ 	// Load entry module and return exports
 /******/ 	// This entry module is referenced by other modules so it can't be inlined
 /******/ 	var __webpack_exports__ = __nccwpck_require__(8421);
 /******/ 	module.exports = __webpack_exports__;
-/******/ 	
+/******/
 /******/ })()
 ;

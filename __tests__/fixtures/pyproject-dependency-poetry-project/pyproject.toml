@@ -7,7 +7,7 @@ requires-python = ">=3.12"
 
 [tool.poetry.dependencies]
 sphinx = "*"
-ruff = "~0.8.2"
+ty = "~0.0.1a22"
 
 [build-system]
 requires = ["poetry-core>=2.0.0,<3.0.0"]

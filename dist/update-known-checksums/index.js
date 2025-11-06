@@ -572,8 +572,8 @@ class OidcClient {
             const res = yield httpclient
                 .getJson(id_token_url)
                 .catch(error => {
-                throw new Error(`Failed to get ID Token. \n 
-        Error Code : ${error.statusCode}\n 
+                throw new Error(`Failed to get ID Token. \n
+        Error Code : ${error.statusCode}\n
         Error Message: ${error.message}`);
             });
             const id_token = (_a = res.result) === null || _a === void 0 ? void 0 : _a.value;
@@ -30927,14 +30927,14 @@ function getKey(downloadUrl) {
         return undefined;
     }
     if (fileName.includes(version)) {
-        // https://github.com/astral-sh/ruff/releases/download/v0.4.10/ruff-0.4.10-aarch64-apple-darwin.tar.gz.sha256
+        // https://github.com/astral-sh/ty/releases/download/v0.4.10/ty-0.4.10-aarch64-apple-darwin.tar.gz.sha256
         const name = fileName.split(version)[1].split(".")[0].substring(1);
         return `${name}-${version}`;
     }
-    // https://github.com/astral-sh/ruff/releases/download/v0.1.7/ruff-aarch64-apple-darwin.tar.gz.sha256
+    // https://github.com/astral-sh/ty/releases/download/v0.1.7/ty-aarch64-apple-darwin.tar.gz.sha256
     // or
-    // https://github.com/astral-sh/ruff/releases/download/0.8.0/ruff-aarch64-apple-darwin.tar.gz.sha256
-    const name = fileName.split(".")[0].split("ruff-")[1];
+    // https://github.com/astral-sh/ty/releases/download/0.8.0/ty-aarch64-apple-darwin.tar.gz.sha256
+    const name = fileName.split(".")[0].split("ty-")[1];
     return `${name}-${version}`;
 }
 async function getOrDownloadChecksum(key, downloadUrl) {
@@ -31032,9 +31032,9 @@ run();
 
 Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.TOOL_CACHE_NAME = exports.OWNER = exports.REPO = void 0;
-exports.REPO = "ruff";
+exports.REPO = "ty";
 exports.OWNER = "astral-sh";
-exports.TOOL_CACHE_NAME = "ruff";
+exports.TOOL_CACHE_NAME = "ty";
 
 
 /***/ }),
@@ -36876,7 +36876,7 @@ legacyRestEndpointMethods.VERSION = VERSION;
 /************************************************************************/
 /******/ 	// The module cache
 /******/ 	var __webpack_module_cache__ = {};
-/******/ 	
+/******/
 /******/ 	// The require function
 /******/ 	function __nccwpck_require__(moduleId) {
 /******/ 		// Check if module is in cache
@@ -36890,7 +36890,7 @@ legacyRestEndpointMethods.VERSION = VERSION;
 /******/ 			// no module.loaded needed
 /******/ 			exports: {}
 /******/ 		};
-/******/ 	
+/******/
 /******/ 		// Execute the module function
 /******/ 		var threw = true;
 /******/ 		try {
@@ -36899,11 +36899,11 @@ legacyRestEndpointMethods.VERSION = VERSION;
 /******/ 		} finally {
 /******/ 			if(threw) delete __webpack_module_cache__[moduleId];
 /******/ 		}
-/******/ 	
+/******/
 /******/ 		// Return the exports of the module
 /******/ 		return module.exports;
 /******/ 	}
-/******/ 	
+/******/
 /************************************************************************/
 /******/ 	/* webpack/runtime/define property getters */
 /******/ 	(() => {
@@ -36916,12 +36916,12 @@ legacyRestEndpointMethods.VERSION = VERSION;
 /******/ 			}
 /******/ 		};
 /******/ 	})();
-/******/ 	
+/******/
 /******/ 	/* webpack/runtime/hasOwnProperty shorthand */
 /******/ 	(() => {
 /******/ 		__nccwpck_require__.o = (obj, prop) => (Object.prototype.hasOwnProperty.call(obj, prop))
 /******/ 	})();
-/******/ 	
+/******/
 /******/ 	/* webpack/runtime/make namespace object */
 /******/ 	(() => {
 /******/ 		// define __esModule on exports
@@ -36932,18 +36932,18 @@ legacyRestEndpointMethods.VERSION = VERSION;
 /******/ 			Object.defineProperty(exports, '__esModule', { value: true });
 /******/ 		};
 /******/ 	})();
-/******/ 	
+/******/
 /******/ 	/* webpack/runtime/compat */
-/******/ 	
+/******/
 /******/ 	if (typeof __nccwpck_require__ !== 'undefined') __nccwpck_require__.ab = __dirname + "/";
-/******/ 	
+/******/
 /************************************************************************/
-/******/ 	
+/******/
 /******/ 	// startup
 /******/ 	// Load entry module and return exports
 /******/ 	// This entry module is referenced by other modules so it can't be inlined
 /******/ 	var __webpack_exports__ = __nccwpck_require__(5653);
 /******/ 	module.exports = __webpack_exports__;
-/******/ 	
+/******/
 /******/ })()
 ;

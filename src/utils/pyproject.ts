@@ -2,22 +2,22 @@ import * as fs from "node:fs";
 import * as core from "@actions/core";
 import * as toml from "smol-toml";
 
-function getRuffVersionFromAllDependencies(
+function getTyVersionFromAllDependencies(
   allDependencies: string[],
 ): string | undefined {
-  const ruffVersionDefinition = allDependencies.find((dep: string) =>
-    dep.startsWith("ruff"),
+  const tyVersionDefinition = allDependencies.find((dep: string) =>
+    dep.startsWith("ty"),
   );
 
-  if (ruffVersionDefinition) {
-    const ruffVersion = ruffVersionDefinition
-      .match(/^ruff([^A-Z0-9._-]+.*)$/)?.[1]
+  if (tyVersionDefinition) {
+    const tyVersion = tyVersionDefinition
+      .match(/^ty([^A-Z0-9._-]+.*)$/)?.[1]
       .trim();
-    if (ruffVersion?.startsWith("==")) {
-      return ruffVersion.slice(2);
+    if (tyVersion?.startsWith("==")) {
+      return tyVersion.slice(2);
     }
-    core.info(`Found ruff version in pyproject.toml: ${ruffVersion}`);
-    return ruffVersion;
+    core.info(`Found ty version in pyproject.toml: ${tyVersion}`);
+    return tyVersion;
   }
 
   return undefined;
@@ -49,13 +49,13 @@ function parsePyproject(pyprojectContent: string): string | undefined {
     .flat()
     .filter((item: string | object) => typeof item === "string");
   return (
-    getRuffVersionFromAllDependencies(
+    getTyVersionFromAllDependencies(
       dependencies.concat(optionalDependencies, devDependencies),
-    ) || getRuffVersionFromPoetryGroups(pyproject)
+    ) || getTyVersionFromPoetryGroups(pyproject)
   );
 }
 
-function getRuffVersionFromPoetryGroups(
+function getTyVersionFromPoetryGroups(
   pyproject: Pyproject,
 ): string | undefined {
   // Special handling for Poetry until it supports PEP 735
@@ -68,13 +68,13 @@ function getRuffVersionFromPoetryGroups(
   return poetryGroups
     .flatMap((group) => Object.entries(group.dependencies))
     .map(([name, spec]) => {
-      if (name === "ruff" && typeof spec === "string") return spec;
+      if (name === "ty" && typeof spec === "string") return spec;
       return undefined;
     })
     .find((version) => version !== undefined);
 }
 
-export function getRuffVersionFromRequirementsFile(
+export function getTyVersionFromRequirementsFile(
   filePath: string,
 ): string | undefined {
   if (!fs.existsSync(filePath)) {
@@ -83,7 +83,7 @@ export function getRuffVersionFromRequirementsFile(
   }
   const pyprojectContent = fs.readFileSync(filePath, "utf-8");
   if (filePath.endsWith(".txt")) {
-    return getRuffVersionFromAllDependencies(pyprojectContent.split("\n"));
+    return getTyVersionFromAllDependencies(pyprojectContent.split("\n"));
   }
   try {
     return parsePyproject(pyprojectContent);

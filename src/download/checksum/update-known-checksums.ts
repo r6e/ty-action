@@ -33,15 +33,8 @@ function getKey(downloadUrl: string): string | undefined {
   if (fileName.startsWith("source")) {
     return undefined;
   }
-  if (fileName.includes(version)) {
-    // https://github.com/astral-sh/ruff/releases/download/v0.4.10/ruff-0.4.10-aarch64-apple-darwin.tar.gz.sha256
-    const name = fileName.split(version)[1].split(".")[0].substring(1);
-    return `${name}-${version}`;
-  }
-  // https://github.com/astral-sh/ruff/releases/download/v0.1.7/ruff-aarch64-apple-darwin.tar.gz.sha256
-  // or
-  // https://github.com/astral-sh/ruff/releases/download/0.8.0/ruff-aarch64-apple-darwin.tar.gz.sha256
-  const name = fileName.split(".")[0].split("ruff-")[1];
+  // https://github.com/astral-sh/ty/releases/download/0.0.1a20/ty-aarch64-apple-darwin.tar.gz.sha256
+  const name = fileName.split(".")[0].split("ty-")[1];
   return `${name}-${version}`;
 }
 

@@ -17,7 +17,7 @@ export function tryGetFromToolCache(
   arch: Architecture,
   version: string,
 ): { version: string; installedPath: string | undefined } {
-  core.debug(`Trying to get ruff from tool cache for ${version}...`);
+  core.debug(`Trying to get ty from tool cache for ${version}...`);
   const cachedVersions = tc.findAllVersions(TOOL_CACHE_NAME, arch);
   core.debug(`Cached versions: ${cachedVersions}`);
   let resolvedVersion = tc.evaluateVersions(cachedVersions, version);
@@ -35,20 +35,20 @@ export async function downloadVersion(
   checkSum: string | undefined,
   githubToken: string,
 ): Promise<{ version: string; cachedToolDir: string }> {
-  const artifact = `ruff-${arch}-${platform}`;
+  const artifact = `ty-${arch}-${platform}`;
   let extension = ".tar.gz";
   if (platform === "pc-windows-msvc") {
     extension = ".zip";
   }
   const downloadUrl = constructDownloadUrl(version, platform, arch);
-  core.debug(`Downloading ruff from "${downloadUrl}" ...`);
+  core.debug(`Downloading ty from "${downloadUrl}" ...`);
 
   const downloadPath = await tc.downloadTool(
     downloadUrl,
     undefined,
     githubToken,
   );
-  core.debug(`Downloaded ruff to "${downloadPath}"`);
+  core.debug(`Downloaded ty to "${downloadPath}"`);
   await validateChecksum(checkSum, downloadPath, arch, platform, version);
 
   const extractedDir = await extractDownloadedArtifact(
@@ -73,16 +73,12 @@ function constructDownloadUrl(
   platform: Platform,
   arch: Architecture,
 ): string {
-  const artifactVersionSuffix =
-    semver.lte(version, "v0.4.10") && semver.gte(version, "v0.1.8")
-      ? `-${version}`
-      : "";
-  const artifact = `ruff${artifactVersionSuffix}-${arch}-${platform}`;
+  const artifact = `ty-${arch}-${platform}`;
   let extension = ".tar.gz";
   if (platform === "pc-windows-msvc") {
     extension = ".zip";
   }
-  const versionPrefix = semver.lte(version, "v0.4.10") ? "v" : "";
+  const versionPrefix = version.replace(/^(.*)a(\d+)$/, "$1-alpha.$2");
   return `https://github.com/${OWNER}/${REPO}/releases/download/${versionPrefix}${version}/${artifact}${extension}`;
 }
 
@@ -93,22 +89,19 @@ async function extractDownloadedArtifact(
   platform: Platform,
   artifact: string,
 ): Promise<string> {
-  let ruffDir: string;
+  let tyDir: string;
   if (platform === "pc-windows-msvc") {
     const fullPathWithExtension = `${downloadPath}${extension}`;
     await fs.copyFile(downloadPath, fullPathWithExtension);
-    ruffDir = await tc.extractZip(fullPathWithExtension);
+    tyDir = await tc.extractZip(fullPathWithExtension);
     // On windows extracting the zip does not create an intermediate directory
   } else {
-    ruffDir = await tc.extractTar(downloadPath);
-    if (semver.gte(version, "v0.5.0")) {
-      // Since v0.5.0 an intermediate directory is created
-      ruffDir = path.join(ruffDir, artifact);
-    }
+    tyDir = await tc.extractTar(downloadPath);
+    tyDir = path.join(tyDir, artifact);
   }
-  const files = await fs.readdir(ruffDir);
-  core.debug(`Contents of ${ruffDir}: ${files.join(", ")}`);
-  return ruffDir;
+  const files = await fs.readdir(tyDir);
+  core.debug(`Contents of ${tyDir}: ${files.join(", ")}`);
+  return tyDir;
 }
 
 export async function resolveVersion(

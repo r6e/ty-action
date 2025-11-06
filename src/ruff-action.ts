@@ -22,7 +22,7 @@ import {
   getPlatform,
   type Platform,
 } from "./utils/platforms";
-import { getRuffVersionFromRequirementsFile } from "./utils/pyproject";
+import { getTyVersionFromRequirementsFile } from "./utils/pyproject";
 
 async function run(): Promise<void> {
   const platform = getPlatform();
@@ -35,16 +35,16 @@ async function run(): Promise<void> {
     if (arch === undefined) {
       throw new Error(`Unsupported architecture: ${process.arch}`);
     }
-    const setupResult = await setupRuff(platform, arch, checkSum, githubToken);
+    const setupResult = await setupTy(platform, arch, checkSum, githubToken);
 
-    addRuffToPath(setupResult.ruffDir);
+    addTyToPath(setupResult.tyDir);
     setOutputFormat();
     addMatchers();
-    core.setOutput("ruff-version", setupResult.version);
-    core.info(`Successfully installed ruff version ${setupResult.version}`);
+    core.setOutput("ty-version", setupResult.version);
+    core.info(`Successfully installed ty version ${setupResult.version}`);
 
-    await runRuff(
-      path.join(setupResult.ruffDir, "ruff"),
+    await runTy(
+      path.join(setupResult.tyDir, "ty"),
       args.split(" "),
       src.split(" "),
     );
@@ -55,23 +55,23 @@ async function run(): Promise<void> {
   }
 }
 
-async function setupRuff(
+async function setupTy(
   platform: Platform,
   arch: Architecture,
   checkSum: string | undefined,
   githubToken: string,
-): Promise<{ ruffDir: string; version: string }> {
+): Promise<{ tyDir: string; version: string }> {
   const resolvedVersion = await determineVersion();
-  if (semver.lt(resolvedVersion, "v0.0.247")) {
+  if (semver.lt(resolvedVersion, "v0.0.1a20")) {
     throw Error(
-      "This action does not support ruff versions older than 0.0.247",
+      "This action does not support ty versions older than 0.0.1a20",
     );
   }
   const toolCacheResult = tryGetFromToolCache(arch, resolvedVersion);
   if (toolCacheResult.installedPath) {
-    core.info(`Found ruffDir in tool-cache for ${toolCacheResult.version}`);
+    core.info(`Found tyDir in tool-cache for ${toolCacheResult.version}`);
     return {
-      ruffDir: toolCacheResult.installedPath,
+      tyDir: toolCacheResult.installedPath,
       version: toolCacheResult.version,
     };
   }
@@ -85,7 +85,7 @@ async function setupRuff(
   );
 
   return {
-    ruffDir: downloadVersionResult.cachedToolDir,
+    tyDir: downloadVersionResult.cachedToolDir,
     version: downloadVersionResult.version,
   };
 }
@@ -99,7 +99,7 @@ async function determineVersion(): Promise<string> {
   }
   if (versionFileInput !== "") {
     const versionFromPyproject =
-      getRuffVersionFromRequirementsFile(versionFileInput);
+      getTyVersionFromRequirementsFile(versionFileInput);
     if (versionFromPyproject === undefined) {
       core.warning(
         `Could not parse version from ${versionFileInput}. Using latest version.`,
@@ -113,7 +113,7 @@ async function determineVersion(): Promise<string> {
     return await resolveVersion("latest", githubToken);
   }
   const versionFromPyproject =
-    getRuffVersionFromRequirementsFile(pyProjectPath);
+    getTyVersionFromRequirementsFile(pyProjectPath);
   if (versionFromPyproject === undefined) {
     core.info(
       `Could not parse version from ${pyProjectPath}. Using latest version.`,
@@ -122,14 +122,14 @@ async function determineVersion(): Promise<string> {
   return await resolveVersion(versionFromPyproject || "latest", githubToken);
 }
 
-function addRuffToPath(cachedPath: string): void {
+function addTyToPath(cachedPath: string): void {
   core.addPath(cachedPath);
   core.info(`Added ${cachedPath} to the path`);
 }
 
 function setOutputFormat() {
-  core.exportVariable("RUFF_OUTPUT_FORMAT", "github");
-  core.info("Set RUFF_OUTPUT_FORMAT to github");
+  core.exportVariable("TY_OUTPUT_FORMAT", "github");
+  core.info("Set TY_OUTPUT_FORMAT to github");
 }
 
 function addMatchers(): void {
@@ -143,13 +143,13 @@ function addMatchers(): void {
   core.info(`##[add-matcher]${path.join(matchersPath, "format.json")}`);
 }
 
-async function runRuff(
-  ruffExecutablePath: string,
+async function runTy(
+  tyExecutablePath: string,
   args: string[],
   src: string[],
 ): Promise<void> {
   const execArgs = [...args, ...src];
-  await exec.exec(ruffExecutablePath, execArgs);
+  await exec.exec(tyExecutablePath, execArgs);
 }
 
 run();
