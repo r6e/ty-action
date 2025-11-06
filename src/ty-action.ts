@@ -63,9 +63,7 @@ async function setupTy(
 ): Promise<{ tyDir: string; version: string }> {
   const resolvedVersion = await determineVersion();
   if (semver.lt(resolvedVersion, "v0.0.1a20")) {
-    throw Error(
-      "This action does not support ty versions older than 0.0.1a20",
-    );
+    throw Error("This action does not support ty versions older than 0.0.1a20");
   }
   const toolCacheResult = tryGetFromToolCache(arch, resolvedVersion);
   if (toolCacheResult.installedPath) {
@@ -112,8 +110,7 @@ async function determineVersion(): Promise<string> {
     core.info(`Could not find ${pyProjectPath}. Using latest version.`);
     return await resolveVersion("latest", githubToken);
   }
-  const versionFromPyproject =
-    getTyVersionFromRequirementsFile(pyProjectPath);
+  const versionFromPyproject = getTyVersionFromRequirementsFile(pyProjectPath);
   if (versionFromPyproject === undefined) {
     core.info(
       `Could not parse version from ${pyProjectPath}. Using latest version.`,
